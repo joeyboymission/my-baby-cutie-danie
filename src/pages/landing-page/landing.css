@@ -1,0 +1,217 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
+
+.landing-root {
+  --soft-cream: #f9efe3;
+  --rose-blush: #e9a8a6;
+  --light-pink: #f7c8d0;
+  --soft-red: #c84c44;
+  --warm-nude: #d1afa3;
+  --soft-gold: #e8d6a4;
+  --blob-speed: 7s;
+  --blob-spread: 43vw;
+  --blob-blur: 44px;
+  --glass-blur: 26px;
+  min-height: 100vh;
+  position: relative;
+  overflow: hidden;
+  background: var(--soft-cream);
+  font-family: "Inter", "Segoe UI", sans-serif;
+  color: #442222;
+}
+
+.landing-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background: var(--soft-cream);
+}
+
+.landing-particles {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  mix-blend-mode: normal;
+  filter: drop-shadow(0 0 6px rgba(200, 76, 68, 0.45))
+    drop-shadow(0 0 12px rgba(255, 255, 255, 0.35));
+  opacity: 1;
+}
+
+.landing-particles canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.landing-blob-container {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  filter: blur(var(--blob-blur));
+}
+
+.landing-blob {
+  position: absolute;
+  border-radius: 50%;
+  mix-blend-mode: multiply;
+  width: var(--blob-spread);
+  height: var(--blob-spread);
+  animation: landing-fluid-motion var(--blob-speed) infinite ease-in-out;
+  opacity: 0.7;
+}
+
+.landing-blob-1 {
+  background: var(--rose-blush);
+  top: -20%;
+  left: -10%;
+  animation-delay: 0s;
+}
+
+.landing-blob-2 {
+  background: var(--light-pink);
+  bottom: -20%;
+  right: -10%;
+  animation-delay: -2s;
+  width: calc(var(--blob-spread) * 1.2);
+  height: calc(var(--blob-spread) * 1.2);
+}
+
+.landing-blob-3 {
+  background: var(--soft-red);
+  top: 20%;
+  left: 30%;
+  opacity: 0.4;
+  animation-delay: -4s;
+  width: calc(var(--blob-spread) * 0.8);
+  height: calc(var(--blob-spread) * 0.8);
+}
+
+.landing-blob-4 {
+  background: var(--soft-gold);
+  bottom: 10%;
+  left: 10%;
+  animation-delay: -6s;
+}
+
+@keyframes landing-fluid-motion {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1) rotate(0deg);
+  }
+  33% {
+    transform: translate(20%, 15%) scale(1.1) rotate(120deg);
+  }
+  66% {
+    transform: translate(-10%, 30%) scale(0.9) rotate(240deg);
+  }
+}
+
+.landing-content {
+  position: relative;
+  z-index: 2;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem 1.5rem;
+}
+
+.landing-card {
+  width: 100%;
+  max-width: 28rem;
+  background: rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(var(--glass-blur)) saturate(180%) contrast(110%);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(180%) contrast(110%);
+  border-radius: 48px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.12),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+  padding: 2.5rem 0;
+  position: relative;
+  overflow: hidden;
+}
+
+.landing-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.4) 0%,
+    rgba(255, 255, 255, 0) 50%
+  );
+  pointer-events: none;
+}
+
+.landing-card-header {
+  text-align: center;
+  padding: 0 2.5rem;
+}
+
+.landing-card-title {
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.5;
+  color: #c84c44;
+}
+
+.landing-card-content {
+  display: flex;
+  justify-content: center;
+  padding: 1.5rem 2.5rem 0;
+}
+
+.landing-media {
+  border-radius: 24px;
+  background: rgba(249, 239, 227, 0.8);
+  padding: 1rem;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4);
+}
+
+.landing-gif {
+  height: 11rem;
+  width: 11rem;
+  object-fit: contain;
+}
+
+.landing-card-footer {
+  position: relative;
+  display: flex;
+  min-height: 72px;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 1.5rem 2.5rem 0;
+}
+
+.landing-no-button {
+  user-select: none;
+}
+
+.landing-no-button .landing-button-secondary {
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: rgba(247, 200, 208, 0.85);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #c84c44;
+  box-shadow: 0 8px 20px rgba(200, 76, 68, 0.15);
+}
+
+.landing-no-button .landing-button-secondary:hover {
+  background: rgba(233, 168, 166, 0.85);
+}
+
+.landing-button-primary {
+  border-radius: 999px;
+  background: #c84c44;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #ffffff;
+  box-shadow: 0 12px 24px rgba(200, 76, 68, 0.25);
+}
+
+.landing-button-primary:hover {
+  background: #a53a34;
+}
