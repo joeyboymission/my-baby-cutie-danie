@@ -12,7 +12,6 @@ Valentine’s Day is coming, and I wanted to surprise my girlfriend with somethi
 - **Styling:** Tailwind CSS v4 (via Vite plugin)
 - **UI Components:** shadcn/ui (Vite setup)
 - **Routing:** React Router (`react-router-dom`)
-- **Date Picker:** `react-datepicker`
 - **Background Effects:** `@mesh-gradient/react`
 - **Deploy:** Vercel
 
@@ -76,7 +75,6 @@ Valentine’s Day is coming, and I wanted to surprise my girlfriend with somethi
 **Goal:** She picks a date and confirms.
 
 - Card prompt: “When are you free to celebrate together?”
-- Date picker using `react-datepicker`
 - “Done!” button routes to summary and passes the selected date
 
 **Acceptance checks**
@@ -185,7 +183,6 @@ Install extras used in later MVPs:
 
 ```bash
 npm install react-router-dom
-npm install react-datepicker
 npm install @mesh-gradient/react
 ```
 
