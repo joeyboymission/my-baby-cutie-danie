@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react"
+import { useNavigate } from "react-router-dom"
 
 import cuteLookingGif from "@/assets/cute-looking.gif"
 import { Button } from "@/components/ui/button"
@@ -16,6 +17,7 @@ export default function Landing() {
   const canvasRef = useRef(null)
   const particlesRef = useRef([])
   const animationRef = useRef(null)
+  const navigate = useNavigate();
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -242,9 +244,7 @@ export default function Landing() {
         <Card className="landing-card border-transparent bg-transparent shadow-none">
           <CardHeader className="landing-card-header">
             <p className="landing-card-title">
-              My dear, sweet Loopie,
-              <br />
-              will you be my Valentine?
+              My dear, sweet Loopie, will you be my Valentine?
             </p>
           </CardHeader>
           <CardContent className="landing-card-content">
@@ -262,7 +262,12 @@ export default function Landing() {
                 NO, Ayoko nga
               </Button>
             </div>
-            <Button className="landing-button-primary">Absolutely, YES!</Button>
+            <Button 
+              className="landing-button-primary"
+              onClick={() => navigate("/happy")}
+              >
+              Absolutely, YES!
+            </Button>
           </CardFooter>
         </Card>
       </div>
