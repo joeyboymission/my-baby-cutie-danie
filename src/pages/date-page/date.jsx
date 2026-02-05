@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react"
 import { format } from "date-fns"
 import { Calendar as CalendarIcon } from "lucide-react"
+import { useNavigate } from "react-router-dom"
 
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
@@ -19,6 +20,7 @@ export default function DatePage() {
   const canvasRef = useRef(null)
   const particlesRef = useRef([])
   const animationRef = useRef(null)
+  const navigate = useNavigate();
 
   // Particle System
   useEffect(() => {
@@ -209,7 +211,9 @@ export default function DatePage() {
             className="date-action-button"
             onClick={() => {
               if (date) {
-                alert(`Date selected: ${date.toLocaleDateString()}`)
+                localStorage.setItem("datePicked", date.toISOString())
+                localStorage.setItem("isResponded", "true")
+                navigate("/summary")
               } else {
                 alert("Please select a date first!")
               }
