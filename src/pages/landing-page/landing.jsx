@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react"
+import { useEffect, useRef, useState } from "react"
 import { useNavigate } from "react-router-dom"
 
 import cuteLookingGif from "@/assets/cute-looking.gif"
@@ -18,6 +18,19 @@ export default function Landing() {
   const particlesRef = useRef([])
   const animationRef = useRef(null)
   const navigate = useNavigate();
+
+  const [isMobile, setIsMobile] = useState(false)
+  const [scaleLevel, setScaleLevel] = useState(0)
+
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 768)
+    }
+
+    checkMobile()
+    window.addEventListener("resize", checkMobile)
+    return () => window.removeEventListener("resize", checkMobile)
+  }, [])
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -167,6 +180,14 @@ export default function Landing() {
     }
 
     const animateRepulsion = () => {
+      // Disable repulsion logic on mobile
+      if (isMobile) {
+        if (noButtonRef.current) {
+          noButtonRef.current.style.transform = ""
+        }
+        return
+      }
+
       const btn = noButtonRef.current
       if (!btn) return
 
@@ -223,7 +244,35 @@ export default function Landing() {
     return () => {
       cancelAnimationFrame(animationFrameId)
     }
-  }, [])
+  }, [isMobile])
+
+  const handleNoInteraction = () => {
+    if (isMobile) {
+      setScaleLevel(prev => prev + 1)
+    }
+  }
+
+  // Calculate mobile styles based on scaleLevel
+  const getMobileStyles = () => {
+    if (!isMobile) return { noBtn: {}, yesBtn: {} }
+
+    // Logic from scale-button.jsx "Shrink x Grow"
+    const c = scaleLevel
+
+    return {
+      noBtn: {
+        transform: `scale(${Math.max(0.1, 1 - c * 0.15)})`,
+        opacity: Math.max(0, 1 - c * 0.15),
+        transition: "all 0.3s ease-out"
+      },
+      yesBtn: {
+        transform: `scale(${Math.min(1.8, 1 + c * 0.2)})`,
+        transition: "all 0.3s ease-out"
+      }
+    }
+  }
+
+  const mobileStyles = getMobileStyles()
 
   return (
     <div className="landing-root">
@@ -257,7 +306,12 @@ export default function Landing() {
             </div>
           </CardContent>
           <CardFooter className="landing-card-footer">
-            <div className="landing-no-button" ref={noButtonRef}>
+            <div
+              className="landing-no-button"
+              ref={noButtonRef}
+              onClick={handleNoInteraction}
+              style={mobileStyles.noBtn}
+            >
               <Button variant="secondary" className="landing-button-secondary">
                 NO, Ayoko nga
               </Button>
@@ -265,6 +319,7 @@ export default function Landing() {
             <Button
               className="landing-button-primary"
               onClick={() => navigate("/happy")}
+              style={mobileStyles.yesBtn}
             >
               Absolutely, YES!
             </Button>

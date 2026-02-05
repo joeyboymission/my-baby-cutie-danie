@@ -8,6 +8,7 @@ import Summary from './pages/summary-page/summary.jsx'
 import ButtonLab from './test/repulsion-test/repulsion-button.jsx'
 import GradientLab from './test/gradient-test/gradient-back.jsx'
 import ParticleLab from './test/particle-test/particle-back.jsx'
+import ScaleLab from './test/scale-test/scale-button.jsx'
 
 export default function App() {
     return (
@@ -20,6 +21,7 @@ export default function App() {
             <Route path="/button-lab" element={<ButtonLab />} />
             <Route path="/grad-lab" element={<GradientLab />} />
             <Route path="/particle-lab" element={<ParticleLab />} />
+            <Route path="/scale-lab" element={<ScaleLab />} />
         </Routes>
     )
 }
