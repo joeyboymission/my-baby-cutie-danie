@@ -2,7 +2,6 @@ import { useState, useEffect, useRef } from "react"
 import { useNavigate } from "react-router-dom"
 import { format } from "date-fns"
 import { Button } from "@/components/ui/button"
-import letMeThink from "@/assets/let-me-think.jpg"
 import "./summary.css"
 import sadCat from "@/assets/sad-cat-1.gif"
 
@@ -174,20 +173,13 @@ export default function SummaryPage() {
             <div className="summary-success-container">
               <h1 className="summary-title">Yay! Thank you, my dear.</h1>
               <p className="summary-subtitle">
-                I’m already counting down the days until{" "}
-                <span className="summary-highlight-date">
-                  {format(datePicked, "MMMM do, yyyy")}
-                </span>
-                !
+                I’m already counting down the days until
               </p>
-              <div className="summary-gif-container">
-                {/* Placeholder for now using the same image or a new one if available */}
-                <img
-                  src={letMeThink}
-                  alt="Happy Cat"
-                  className="summary-gif"
-                />
+              <div className="summary-date-card-display">
+                {format(datePicked, "MMM dd").toUpperCase()}
               </div>
+              <p className="summary-subtitle">
+              </p>
               <p className="summary-footer-message">
                 See you then! 🥰
               </p>

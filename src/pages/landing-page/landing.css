@@ -1,5 +1,3 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
-
 .landing-root {
   --soft-cream: #f9efe3;
   --rose-blush: #e9a8a6;
@@ -33,8 +31,7 @@
   z-index: 1;
   pointer-events: none;
   mix-blend-mode: normal;
-  filter: drop-shadow(0 0 6px rgba(200, 76, 68, 0.45))
-    drop-shadow(0 0 12px rgba(255, 255, 255, 0.35));
+  filter: drop-shadow(0 0 6px rgba(200, 76, 68, 0.45)) drop-shadow(0 0 12px rgba(255, 255, 255, 0.35));
   opacity: 1;
 }
 
@@ -95,13 +92,16 @@
 }
 
 @keyframes landing-fluid-motion {
+
   0%,
   100% {
     transform: translate(0, 0) scale(1) rotate(0deg);
   }
+
   33% {
     transform: translate(20%, 15%) scale(1.1) rotate(120deg);
   }
+
   66% {
     transform: translate(-10%, 30%) scale(0.9) rotate(240deg);
   }
@@ -127,7 +127,7 @@
   border: 1px solid rgba(255, 255, 255, 0.45);
   box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.12),
     inset 0 0 0 1px rgba(255, 255, 255, 0.2);
-  padding: 2.5rem 0;
+  padding: 2.5rem;
   position: relative;
   overflow: hidden;
 }
@@ -136,22 +136,19 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.4) 0%,
-    rgba(255, 255, 255, 0) 50%
-  );
+  background: linear-gradient(135deg,
+      rgba(255, 255, 255, 0.4) 0%,
+      rgba(255, 255, 255, 0) 50%);
   pointer-events: none;
 }
 
 .landing-card-header {
   text-align: center;
-  padding: 0 2.5rem;
 }
 
 .landing-card-title {
-  font-size: 1.125rem;
-  font-weight: 600;
+  font-size: 1.25rem;
+  font-weight: 700;
   line-height: 1.5;
   color: #c84c44;
 }
@@ -159,30 +156,32 @@
 .landing-card-content {
   display: flex;
   justify-content: center;
-  padding: 1.5rem 2.5rem 0;
 }
 
 .landing-media {
-  border-radius: 24px;
+  border-radius: 12px;
   background: rgba(249, 239, 227, 0.8);
-  padding: 1rem;
+  padding: 0;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4);
+  margin-bottom: 1rem;
+  width: 250px;
+  height: 250px;
+  overflow: hidden;
 }
 
 .landing-gif {
-  height: 11rem;
-  width: 11rem;
-  object-fit: contain;
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
 }
 
 .landing-card-footer {
   position: relative;
   display: flex;
-  min-height: 72px;
+  min-height: 64px;
   align-items: center;
   justify-content: center;
   gap: 1rem;
-  padding: 1.5rem 2.5rem 0;
 }
 
 .landing-no-button {
@@ -193,10 +192,12 @@
   border-radius: 999px;
   border: 1px solid transparent;
   background: rgba(247, 200, 208, 0.85);
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   font-weight: 600;
   color: #c84c44;
   box-shadow: 0 8px 20px rgba(200, 76, 68, 0.15);
+  height: 2.75rem;
+  width: 10rem;
 }
 
 .landing-no-button .landing-button-secondary:hover {
@@ -206,10 +207,12 @@
 .landing-button-primary {
   border-radius: 999px;
   background: #c84c44;
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   font-weight: 600;
   color: #ffffff;
   box-shadow: 0 12px 24px rgba(200, 76, 68, 0.25);
+  height: 2.75rem;
+  width: 10rem;
 }
 
 .landing-button-primary:hover {

@@ -181,10 +181,10 @@ export default function Landing() {
       const dy = mouseY - centerY
       const distance = Math.sqrt(dx * dx + dy * dy)
 
-      // Configs
-      const repulsionRadius = 100
-      const repulsionStrength = 5
-      const jumpMultiplier = 3.5
+      // Configurations for Repulsion
+      const repulsionRadius = 140
+      const repulsionStrength = 8
+      const jumpMultiplier = 4
 
       let targetX = 0
       let targetY = 0
@@ -262,10 +262,10 @@ export default function Landing() {
                 NO, Ayoko nga
               </Button>
             </div>
-            <Button 
+            <Button
               className="landing-button-primary"
               onClick={() => navigate("/happy")}
-              >
+            >
               Absolutely, YES!
             </Button>
           </CardFooter>

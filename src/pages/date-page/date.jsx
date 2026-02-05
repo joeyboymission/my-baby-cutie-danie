@@ -186,7 +186,7 @@ export default function DatePage() {
               <Button
                 variant={"outline"}
                 className={cn(
-                  "w-[240px] justify-start text-left font-normal bg-white/50 border-white/60 hover:bg-white/80",
+                  "w-full justify-start text-left font-normal bg-white/50 border-white/60 hover:bg-white/80",
                   !date && "text-muted-foreground"
                 )}
               >
@@ -209,13 +209,12 @@ export default function DatePage() {
 
           <Button
             className="date-action-button"
+            disabled={!date}
             onClick={() => {
               if (date) {
                 localStorage.setItem("datePicked", date.toISOString())
                 localStorage.setItem("isResponded", "true")
                 navigate("/summary")
-              } else {
-                alert("Please select a date first!")
               }
             }}
           >
