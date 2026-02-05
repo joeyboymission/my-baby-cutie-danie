@@ -145,6 +145,84 @@ export default function Landing() {
     }
   }, [])
 
+  useEffect(() => {
+    const handleMouseMove = (e) => {
+      mouseRef.current = { x: e.clientX, y: e.clientY }
+    }
+
+    window.addEventListener("mousemove", handleMouseMove)
+    return () => window.removeEventListener("mousemove", handleMouseMove)
+  }, [])
+
+  const mouseRef = useRef({ x: -1000, y: -1000 })
+  const buttonOffset = useRef({ x: 0, y: 0 })
+
+  useEffect(() => {
+    let animationFrameId
+
+    const lerp = (start, end, factor) => {
+      return start + (end - start) * factor
+    }
+
+    const animateRepulsion = () => {
+      const btn = noButtonRef.current
+      if (!btn) return
+
+      const rect = btn.getBoundingClientRect()
+      const centerX = rect.left + rect.width / 2
+      const centerY = rect.top + rect.height / 2
+
+      const mouseX = mouseRef.current.x
+      const mouseY = mouseRef.current.y
+
+      const dx = mouseX - centerX
+      const dy = mouseY - centerY
+      const distance = Math.sqrt(dx * dx + dy * dy)
+
+      // Configs
+      const repulsionRadius = 100
+      const repulsionStrength = 5
+      const jumpMultiplier = 3.5
+
+      let targetX = 0
+      let targetY = 0
+
+      if (distance < repulsionRadius) {
+        const angle = Math.atan2(dy, dx)
+        const proximity = (repulsionRadius - distance) / repulsionRadius
+
+        // Calculate force
+        // Base force
+        let force = proximity * repulsionStrength * 50 // Base multiplier for pixels
+
+        // Jump Multiplier application:
+        // As proximity increases, the jump multiplier kicks in non-linearly
+        const jumpFactor = 1 + (proximity * jumpMultiplier)
+
+        force *= jumpFactor
+
+        // Move AWAY from mouse (angle + PI)
+        targetX = Math.cos(angle + Math.PI) * force
+        targetY = Math.sin(angle + Math.PI) * force
+      }
+
+      const smoothness = 0.1
+
+      buttonOffset.current.x = lerp(buttonOffset.current.x, targetX, smoothness)
+      buttonOffset.current.y = lerp(buttonOffset.current.y, targetY, smoothness)
+
+      btn.style.transform = `translate(${buttonOffset.current.x}px, ${buttonOffset.current.y}px)`
+
+      animationFrameId = requestAnimationFrame(animateRepulsion)
+    }
+
+    animateRepulsion()
+
+    return () => {
+      cancelAnimationFrame(animationFrameId)
+    }
+  }, [])
+
   return (
     <div className="landing-root">
       <div className="landing-bg">
