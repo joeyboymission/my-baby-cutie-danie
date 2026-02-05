@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ethereal Particle Studio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --soft-cream: #F9EFE3;
+            --rose-blush: #E9A8A6;
+            --light-pink: #F7C8D0;
+            --soft-red: #C84C44;
+            --warm-nude: #D1AFA3;
+            --soft-gold: #E8D6A4;
+        }
+
+        body {
+            background-color: var(--soft-cream);
+            overflow: hidden;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #444;
+        }
+
+        #canvas-container {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+        }
+
+        .glass-panel {
+            background: rgba(249, 239, 227, 0.85);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(209, 175, 163, 0.3);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.05);
+        }
+
+        input[type="range"] {
+            accent-color: var(--soft-red);
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: var(--warm-nude);
+            border-radius: 10px;
+        }
+
+        .tab-btn.active {
+            background-color: var(--soft-red);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="canvas-container">
+        <canvas id="particleCanvas"></canvas>
+    </div>
+
+    <!-- UI Overlay -->
+    <div class="fixed top-6 left-6 z-10">
+        <h1 class="text-2xl font-bold tracking-tight text-[#C84C44]">Ethereal <span class="font-light text-[#D1AFA3]">Studio</span></h1>
+        <p class="text-xs text-gray-500">Interactive Particle Engine</p>
+    </div>
+
+    <!-- Control Panel -->
+    <div class="fixed top-6 right-6 bottom-6 w-80 glass-panel rounded-3xl p-6 z-20 flex flex-col overflow-hidden">
+        <div class="flex items-center justify-between mb-4">
+            <h2 class="font-semibold text-lg">Controls</h2>
+            <button id="resetBtn" class="text-xs bg-white px-2 py-1 rounded shadow hover:bg-gray-50 transition">Clear All</button>
+        </div>
+
+        <div class="flex gap-1 mb-4 bg-white/50 p-1 rounded-xl">
+            <button onclick="switchTab('shape')" id="tab-shape" class="tab-btn active flex-1 py-1 text-xs rounded-lg transition">Shape</button>
+            <button onclick="switchTab('physics')" id="tab-physics" class="tab-btn flex-1 py-1 text-xs rounded-lg transition">Physics</button>
+            <button onclick="switchTab('behavior')" id="tab-behavior" class="tab-btn flex-1 py-1 text-xs rounded-lg transition">Behavior</button>
+        </div>
+
+        <div id="settings-scroll" class="flex-1 overflow-y-auto pr-2 custom-scrollbar space-y-6">
+            
+            <!-- Shape & Style -->
+            <section id="pane-shape" class="space-y-4">
+                <div>
+                    <label class="text-xs font-bold uppercase text-gray-400">Particle Type</label>
+                    <div class="grid grid-cols-3 gap-2 mt-2">
+                        <button onclick="updateConfig('type', 'heart')" class="p-2 border rounded-lg hover:border-[#C84C44] text-xl">♥</button>
+                        <button onclick="updateConfig('type', 'star')" class="p-2 border rounded-lg hover:border-[#C84C44] text-xl">★</button>
+                        <button onclick="updateConfig('type', 'circle')" class="p-2 border rounded-lg hover:border-[#C84C44] text-xl">●</button>
+                        <button onclick="updateConfig('type', 'emoji')" class="p-2 border rounded-lg hover:border-[#C84C44] text-xl">✨</button>
+                        <button onclick="updateConfig('type', 'text')" class="p-2 border rounded-lg hover:border-[#C84C44] text-sm font-bold">TEXT</button>
+                    </div>
+                </div>
+                
+                <div id="custom-text-input" class="hidden">
+                    <label class="text-xs font-medium">Text/Emoji Value</label>
+                    <input type="text" id="particleChar" maxlength="5" value="A" class="w-full mt-1 p-2 rounded-lg border text-center font-bold">
+                </div>
+
+                <div>
+                    <label class="text-xs font-medium flex justify-between">Spawn Rate <span id="val-spawn">5</span></label>
+                    <input type="range" min="1" max="20" value="5" oninput="updateConfig('spawnRate', this.value)" class="w-full h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer">
+                </div>
+                
+                <div>
+                    <label class="text-xs font-medium flex justify-between">Min Size <span id="val-size">10</span></label>
+                    <input type="range" min="2" max="50" value="10" oninput="updateConfig('minSize', this.value)" class="w-full h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer">
+                </div>
+            </section>
+
+            <!-- Physics -->
+            <section id="pane-physics" class="hidden space-y-4">
+                <div>
+                    <label class="text-xs font-medium flex justify-between">Gravity <span id="val-gravity">0</span></label>
+                    <input type="range" min="-0.5" max="0.5" step="0.01" value="0" oninput="updateConfig('gravity', this.value)" class="w-full h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer">
+                </div>
+                <div>
+                    <label class="text-xs font-medium flex justify-between">Drift (Wind) <span id="val-drift">0</span></label>
+                    <input type="range" min="-1" max="1" step="0.05" value="0" oninput="updateConfig('drift', this.value)" class="w-full h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer">
+                </div>
+                <div>
+                    <label class="text-xs font-medium flex justify-between">Speed Multiplier <span id="val-speed">1</span></label>
+                    <input type="range" min="0.1" max="5" step="0.1" value="1" oninput="updateConfig('speedMult', this.value)" class="w-full h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer">
+                </div>
+                <div>
+                    <label class="text-xs font-medium flex justify-between">Friction <span id="val-friction">0.99</span></label>
+                    <input type="range" min="0.8" max="1" step="0.005" value="0.99" oninput="updateConfig('friction', this.value)" class="w-full h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer">
+                </div>
+            </section>
+
+            <!-- Behaviors -->
+            <section id="pane-behavior" class="hidden space-y-4">
+                <div class="flex items-center justify-between p-2 bg-white/40 rounded-lg">
+                    <span class="text-xs font-medium">Alpha Decay (Fade)</span>
+                    <input type="checkbox" checked onchange="updateConfig('fade', this.checked)" class="w-4 h-4 text-[#C84C44]">
+                </div>
+                <div class="flex items-center justify-between p-2 bg-white/40 rounded-lg">
+                    <span class="text-xs font-medium">Jitter (Wander)</span>
+                    <input type="checkbox" onchange="updateConfig('jitter', this.checked)" class="w-4 h-4">
+                </div>
+                <div class="flex items-center justify-between p-2 bg-white/40 rounded-lg">
+                    <span class="text-xs font-medium">Vortex Mode</span>
+                    <input type="checkbox" onchange="updateConfig('vortex', this.checked)" class="w-4 h-4">
+                </div>
+                
+                <div>
+                    <label class="text-xs font-medium flex justify-between">Interaction Mode</label>
+                    <select onchange="updateConfig('interaction', this.value)" class="w-full mt-1 p-2 text-xs rounded-lg border bg-white">
+                        <option value="none">None</option>
+                        <option value="attract">Attract to Mouse</option>
+                        <option value="repel">Repel from Mouse</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="text-xs font-medium flex justify-between">Life Span <span id="val-life">400</span></label>
+                    <input type="range" min="50" max="1000" value="400" oninput="updateConfig('lifeSpan', this.value)" class="w-full h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer">
+                </div>
+            </section>
+
+        </div>
+
+        <div class="mt-6 pt-4 border-t border-gray-100">
+            <div class="flex gap-2 justify-center">
+                <div class="w-4 h-4 rounded-full bg-[#F9EFE3]" title="Soft Cream"></div>
+                <div class="w-4 h-4 rounded-full bg-[#E9A8A6]" title="Rose Blush"></div>
+                <div class="w-4 h-4 rounded-full bg-[#F7C8D0]" title="Light Pink"></div>
+                <div class="w-4 h-4 rounded-full bg-[#C84C44]" title="Soft Red"></div>
+                <div class="w-4 h-4 rounded-full bg-[#D1AFA3]" title="Warm Nude"></div>
+                <div class="w-4 h-4 rounded-full bg-[#E8D6A4]" title="Soft Gold"></div>
+            </div>
+            <p class="text-[10px] text-center mt-2 text-gray-400">Click or Drag on Canvas to Burst</p>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('particleCanvas');
+        const ctx = canvas.getContext('2d');
+        const palette = ['#F9EFE3', '#E9A8A6', '#F7C8D0', '#C84C44', '#D1AFA3', '#E8D6A4'];
+        
+        let particles = [];
+        let mouse = { x: -1000, y: -1000, active: false };
+
+        const config = {
+            type: 'heart',
+            spawnRate: 5,
+            minSize: 10,
+            gravity: 0,
+            drift: 0,
+            speedMult: 1,
+            friction: 0.99,
+            fade: true,
+            jitter: false,
+            vortex: false,
+            interaction: 'none',
+            lifeSpan: 400,
+            char: '✨'
+        };
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        window.addEventListener('resize', resize);
+        resize();
+
+        class Particle {
+            constructor(x, y, isBurst = false) {
+                // If no specific X, spawn randomly across width
+                this.x = x || Math.random() * canvas.width;
+                
+                // Better coverage: if gravity is 0, spawn anywhere. Otherwise spawn at top/bottom.
+                if (y) {
+                    this.y = y;
+                } else if (Math.abs(config.gravity) > 0.05) {
+                    this.y = config.gravity > 0 ? -20 : canvas.height + 20;
+                } else {
+                    this.y = Math.random() * canvas.height;
+                }
+                
+                const angle = Math.random() * Math.PI * 2;
+                const force = isBurst ? Math.random() * 8 + 2 : Math.random() * 2 + 1;
+                
+                this.vx = Math.cos(angle) * force * config.speedMult;
+                this.vy = Math.sin(angle) * force * config.speedMult;
+                
+                this.size = Math.random() * config.minSize + 5;
+                this.baseSize = this.size;
+                this.color = palette[Math.floor(Math.random() * palette.length)];
+                this.opacity = 1;
+                this.age = 0;
+                // Added a higher base age buffer (100) to ensure they last longer
+                this.maxAge = Math.random() * config.lifeSpan + 100;
+                this.rotation = Math.random() * Math.PI * 2;
+                this.rotSpeed = (Math.random() - 0.5) * 0.1;
+                this.type = config.type;
+                this.char = document.getElementById('particleChar').value || 'A';
+            }
+
+            update() {
+                // Physics
+                this.vx *= config.friction;
+                this.vy *= config.friction;
+                this.vy += parseFloat(config.gravity);
+                this.vx += parseFloat(config.drift);
+
+                // Advanced Behaviors
+                if (config.jitter) {
+                    this.vx += (Math.random() - 0.5) * 0.5;
+                    this.vy += (Math.random() - 0.5) * 0.5;
+                }
+
+                if (config.vortex) {
+                    const dx = this.x - canvas.width / 2;
+                    const dy = this.y - canvas.height / 2;
+                    const dist = Math.sqrt(dx*dx + dy*dy);
+                    const force = 0.001;
+                    this.vx -= dy * force;
+                    this.vy += dx * force;
+                }
+
+                // Interactions
+                if (config.interaction !== 'none' && mouse.active) {
+                    const dx = mouse.x - this.x;
+                    const dy = mouse.y - this.y;
+                    const dist = Math.sqrt(dx*dx + dy*dy);
+                    if (dist < 300) {
+                        const force = (300 - dist) / 5000;
+                        const angle = Math.atan2(dy, dx);
+                        const mult = config.interaction === 'attract' ? 1 : -2;
+                        this.vx += Math.cos(angle) * force * mult;
+                        this.vy += Math.sin(angle) * force * mult;
+                    }
+                }
+
+                this.x += this.vx;
+                this.y += this.vy;
+                this.rotation += this.rotSpeed;
+                this.age++;
+
+                if (config.fade) {
+                    this.opacity = 1 - (this.age / this.maxAge);
+                }
+
+                // Size pulse
+                this.size = this.baseSize * (0.5 + Math.sin(this.age * 0.1) * 0.2 + 0.5);
+            }
+
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate(this.rotation);
+                ctx.globalAlpha = Math.max(0, this.opacity);
+                ctx.fillStyle = this.color;
+
+                const s = this.size;
+
+                switch(this.type) {
+                    case 'circle':
+                        ctx.beginPath();
+                        ctx.arc(0, 0, s/2, 0, Math.PI * 2);
+                        ctx.fill();
+                        break;
+                    case 'heart':
+                        ctx.beginPath();
+                        ctx.moveTo(0, s/4);
+                        ctx.bezierCurveTo(0, 0, -s/2, 0, -s/2, s/4);
+                        ctx.bezierCurveTo(-s/2, s/2, 0, s*0.75, 0, s);
+                        ctx.bezierCurveTo(0, s*0.75, s/2, s/2, s/2, s/4);
+                        ctx.bezierCurveTo(s/2, 0, 0, 0, 0, s/4);
+                        ctx.fill();
+                        break;
+                    case 'star':
+                        this.drawStar(0, 0, 5, s/2, s/4);
+                        break;
+                    case 'emoji':
+                        ctx.font = `${s}px serif`;
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText(this.char || '✨', 0, 0);
+                        break;
+                    case 'text':
+                        ctx.font = `bold ${s}px sans-serif`;
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText(this.char || 'A', 0, 0);
+                        break;
+                }
+                ctx.restore();
+            }
+
+            drawStar(cx, cy, spikes, outerRadius, innerRadius) {
+                let rot = Math.PI / 2 * 3;
+                let x = cx;
+                let y = cy;
+                let step = Math.PI / spikes;
+
+                ctx.beginPath();
+                ctx.moveTo(cx, cy - outerRadius);
+                for (let i = 0; i < spikes; i++) {
+                    x = cx + Math.cos(rot) * outerRadius;
+                    y = cy + Math.sin(rot) * outerRadius;
+                    ctx.lineTo(x, y);
+                    rot += step;
+
+                    x = cx + Math.cos(rot) * innerRadius;
+                    y = cy + Math.sin(rot) * innerRadius;
+                    ctx.lineTo(x, y);
+                    rot += step;
+                }
+                ctx.lineTo(cx, cy - outerRadius);
+                ctx.closePath();
+                ctx.fill();
+            }
+        }
+
+        function updateConfig(key, val) {
+            config[key] = val;
+            const display = document.getElementById(`val-${key}`);
+            if (display) display.textContent = val;
+
+            if (key === 'type') {
+                const inputDiv = document.getElementById('custom-text-input');
+                if (val === 'text' || val === 'emoji') {
+                    inputDiv.classList.remove('hidden');
+                } else {
+                    inputDiv.classList.add('hidden');
+                }
+            }
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('section').forEach(s => s.classList.add('hidden'));
+            document.getElementById(`tab-${tab}`).classList.add('active');
+            document.getElementById(`pane-${tab}`).classList.remove('hidden');
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Auto spawn
+            if (Math.random() * 10 < config.spawnRate) {
+                particles.push(new Particle());
+            }
+
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.update();
+                p.draw();
+
+                if (p.age > p.maxAge || p.opacity <= 0) {
+                    particles.splice(i, 1);
+                }
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        // Interaction Listeners
+        window.addEventListener('mousedown', (e) => {
+            // Ignore if clicking on UI
+            if (e.target.closest('.glass-panel')) return;
+            
+            mouse.active = true;
+            mouse.x = e.clientX;
+            mouse.y = e.clientY;
+            for(let i=0; i<15; i++) particles.push(new Particle(e.clientX, e.clientY, true));
+        });
+
+        window.addEventListener('mousemove', (e) => {
+            mouse.x = e.clientX;
+            mouse.y = e.clientY;
+            if (mouse.active) {
+                for(let i=0; i<2; i++) particles.push(new Particle(e.clientX, e.clientY, true));
+            }
+        });
+
+        window.addEventListener('mouseup', () => mouse.active = false);
+
+        // Touch support
+        window.addEventListener('touchstart', (e) => {
+            if (e.target.closest('.glass-panel')) return;
+            mouse.active = true;
+            const t = e.touches[0];
+            mouse.x = t.clientX;
+            mouse.y = t.clientY;
+            for(let i=0; i<10; i++) particles.push(new Particle(t.clientX, t.clientY, true));
+        });
+        window.addEventListener('touchmove', (e) => {
+            const t = e.touches[0];
+            mouse.x = t.clientX;
+            mouse.y = t.clientY;
+        });
+        window.addEventListener('touchend', () => mouse.active = false);
+
+        document.getElementById('resetBtn').addEventListener('click', () => {
+            particles = [];
+        });
+
+        // Initialize
+        window.onload = animate;
+    </script>
+</body>
+</html>
